@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mirth Volunteer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(180deg, #f4ede6 0%, #e3d2bf 60%, #c7ad96 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #4a3524;
+}
+
+/* ❄️ Snow */
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.flake {
+  position: absolute;
+  top: -40px;
+  background: rgba(255,255,255,0.95);
+  border-radius: 50%;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  to { transform: translateY(120vh); }
+}
+
+/* 🌫️ Fog */
+.fog {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.fog-layer {
+  position: absolute;
+  width: 200%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(255,255,255,0.25),
+    rgba(255,255,255,0.05) 60%,
+    rgba(255,255,255,0));
+  animation: drift 90s linear infinite;
+}
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* 🌾 Card */
+.container {
+  position: relative;
+  z-index: 3;
+  width: 420px;
+  padding: 46px 40px;
+  border-radius: 28px;
+  background: rgba(255, 253, 250, 0.97);
+  border: 1px solid #eadfce;
+  box-shadow: 0 28px 60px rgba(120, 90, 60, 0.25);
+  text-align: center;
+}
+
+/* Mobile Compact */
+@media (max-width: 480px) {
+  .container {
+    width: 90%;
+    padding: 36px 26px;
+    border-radius: 24px;
+  }
+  .title { font-size: 22px; }
+  .subtitle { font-size: 12px; }
+  input, button { font-size: 13px; }
+}
+
+/* Icon */
+.icon {
+  font-size: 32px;
+  color: #7a5a3a;
+  margin-bottom: 12px;
+}
+
+/* Title */
+.title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+.subtitle {
+  font-size: 13px;
+  color: #7d6650;
+  margin-bottom: 30px;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* Inputs */
+input {
+  width: 100%;
+  padding: 13px 15px;
+  margin-bottom: 13px;
+  border-radius: 16px;
+  border: 1px solid #e3d2bf;
+  background: #fffaf5;
+  font-size: 14px;
+  color: #4a3524;
+  outline: none;
+}
+input::placeholder { color: #a58a70; }
+
+/* Button */
+button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #c7a886, #ad8b66);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.05); }
+
+/* Result */
+.result {
+  margin-top: 24px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.success { color: #6c8a57; }
+.failed { color: #8a4b3b; }
+
+a {
+  color: #8b6a47;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Footer */
+.footer {
+  margin-top: 30px;
+  font-size: 11px;
+  color: #9a846c;
+  font-style: italic;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ❄️ Snow -->
+<div class="snow" id="snow"></div>
+
+<!-- 🌫️ Fog -->
+<div class="fog">
+  <div class="fog-layer"></div>
+</div>
+
+<div class="container">
+  <div class="icon">⌂</div>
+
+  <div class="title">The Mirth Volunteer</div>
+  <div class="subtitle">
+    A gentle village opens its gate.<br>
+    Only remembered names may enter.
+  </div>
+
+  <input type="text" id="userid" placeholder="Village ID">
+  <input type="password" id="password" placeholder="Access Code">
+
+  <button onclick="login()">Enter</button>
+
+  <div id="result" class="result"></div>
+
+  <div class="footer">
+    Even winter feels warm here.
+  </div>
+</div>
+
+<script>
+/* ❄️ Snow */
+const snow = document.getElementById("snow");
+for (let i = 0; i < 38; i++) {
+  const flake = document.createElement("div");
+  flake.className = "flake";
+  const size = Math.random() * 10 + 14;
+  flake.style.width = size + "px";
+  flake.style.height = size + "px";
+  flake.style.left = Math.random() * 100 + "vw";
+  flake.style.animationDuration = Math.random() * 6 + 10 + "s";
+  flake.style.animationDelay = Math.random() * 6 + "s";
+  snow.appendChild(flake);
+}
+
+/* 🔐 Login Logic */
+const validUsers = [
+  "sancmoi","seowngwu","Sanghyeqn","taeyongn","marius_chenng",
+  "fixon_n_ons","Jeemmes","hyynjun","neohouv","Suntghoon",
+  "nakapmoto","jjaetmin","CHAEMINLE","Jsooyeon","sionnx",
+  "twsyoungjaee","kjuhoocn","mart_ien","tokunoi","tchoisumin",
+  "nishimuraarikki","Hiyunsung","jeaongin","Yoshnoirl","haneubm",
+  "Lipwuoo","seonghyeoonz","cahyoeld","roralep","kyuijins",
+  "ggiselleu","seolhygn","kicewon","naonreii","jaeifn",
+  "cheijiwoo","seolyoonav","karnyina","yoomxy","qwonyie",
+  "enamiaisa","Pharizta","choyibyun","wiznty","Yuxiaov"
+];
+const correctPassword = "2221";
+
+function login() {
+  const id = document.getElementById("userid").value.trim();
+  const pw = document.getElementById("password").value.trim();
+  const result = document.getElementById("result");
+
+  if (validUsers.includes(id) && pw === correctPassword) {
+    result.className = "result success";
+    result.innerHTML =
+      "SELAMAT ANDA DINYATAKAN LULUS SELEKSI VOLUNTEER!\n\n" +
+      "Silakan registrasi ulang di:\n" +
+      "<a href='https://bit.ly/Welcome-Volunteers' target='_blank'>https://bit.ly/Welcome-Volunteers</a>";
+  } else {
+    result.className = "result failed";
+    result.innerHTML =
+      "MOHON MAAF, ANDA DINYATAKAN TIDAK LULUS SELEKSI VOLUNTEER.\n\n" +
+      "Terima kasih atas perjuangannya, semoga sehat selalu.\n" +
+      "Berikut sedikit hadiah dari The Hearths.\n" +
+      "<a href='https://bit.ly/Terimakasih-Sudah-Berjuang' target='_blank'>https://bit.ly/Terimakasih-Sudah-Berjuang</a>";
+  }
+}
+</script>
+
+</body>
+</html>
